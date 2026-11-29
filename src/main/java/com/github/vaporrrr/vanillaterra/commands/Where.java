@@ -7,6 +7,7 @@ import net.buildtheearth.terraminusminus.projection.OutOfProjectionBoundsExcepti
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
@@ -47,12 +48,18 @@ public class Where implements CommandExecutor {
             }
             double lat = c[1];
             double lng = c[0];
+            Component coordsComponent = Component.text()
+                    .append(Component.text(lat, NamedTextColor.GREEN).decoration(TextDecoration.BOLD, true))
+                    .append(Component.text(", ", NamedTextColor.GRAY).decoration(TextDecoration.BOLD, true))
+                    .append(Component.text(lng, NamedTextColor.GREEN).decoration(TextDecoration.BOLD, true))
+                    .clickEvent(ClickEvent.copyToClipboard(lat + ", " + lng))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to copy coordinates", NamedTextColor.GRAY)))
+                    .build();
+
             TextComponent textComponent = Component.text("You are at ")
                     .color(NamedTextColor.GRAY)
-                    .append(((Component.text(lat, NamedTextColor.GREEN).decoration(TextDecoration.BOLD, true))
-                            .append(Component.text(", ", NamedTextColor.GRAY).decoration(TextDecoration.BOLD, true))
-                            .append(Component.text(lng, NamedTextColor.GREEN).decoration(TextDecoration.BOLD, true))).clickEvent(ClickEvent.copyToClipboard(lat + " " + lng))
-                            .append(Component.text("\n")));
+                    .append(coordsComponent)
+                    .append(Component.text("\n"));
             List<String> mapLinks = VanillaTerra.config().getStringList("MapLinks");
             if (mapLinks.contains("Google")) {
                 textComponent = textComponent.append(Component.text("[Google Maps] ", NamedTextColor.YELLOW).clickEvent(ClickEvent.openUrl("https://www.google.com/maps/search/?api=1&query=" + lat + "," + lng)).decoration(TextDecoration.BOLD, true));
